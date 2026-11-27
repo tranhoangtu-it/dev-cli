@@ -1,85 +1,74 @@
 # dev-cli
 
-Developer productivity CLI tool built with Node.js.
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Commander](https://img.shields.io/badge/Commander.js-12-000000?style=flat-square)](https://github.com/tj/commander.js)
+[![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+
+Developer productivity CLI (`dev`) built with Node.js ESM for project scaffolding (`init`), environment-aware builds (`build`), and multi-platform deployments (`deploy`).
 
 ## Features
 
-- **`dev init`** — Scaffold a new project from templates (node, react)
-- **`dev build`** — Build the current project with environment support
-- **`dev deploy`** — Deploy with platform auto-detection (Vercel, Netlify, Fly.io, Docker)
+- **`dev init [name]`** — Scaffold new `node` or `react` templates with optional `--no-git` and `--no-install` flags.
+- **`dev build`** — Environment-aware build runner (`development|staging|production`) with `--minify` and `--sourcemap`.
+- **`dev deploy`** — Auto-detects deployment targets (`vercel.json`, `netlify.toml`, `fly.toml`, `Dockerfile`, or `package.json` `deploy` script) with `--dry-run` and `--force`.
+- **Unit & Integration Test Suite** — Vitest suite under `tests/unit/` and `tests/integration/` with 90%+ coverage thresholds configured in `package.json`.
 
-## Installation
+## Architecture
+
+```mermaid
+flowchart LR
+  CLI[src/index.js - Commander] --> Init[commands/init.js]
+  CLI --> Build[commands/build.js]
+  CLI --> Deploy[commands/deploy.js]
+  Init --> Log[utils/logger.js]
+  Build --> Log
+  Deploy --> Log
+  Deploy --> Platforms[(Vercel / Netlify / Fly.io / Docker / Custom)]
+```
+
+## Installation & Quick Start
 
 ```bash
-npm install -g dev-cli
+npm install
+npm start -- --help
+# Or link globally:
+npm link
+dev --help
 ```
 
 ## Usage
 
-### Initialize a new project
+### Initialize a Project
 
 ```bash
-# Node.js project (default)
 dev init my-app
-
-# React project
-dev init my-app --template react
-
-# Skip git init and npm install
-dev init my-app --no-git --no-install
+dev init my-app --template react --no-git --no-install
 ```
 
 ### Build
 
 ```bash
-# Development build (default)
-dev build
-
-# Production build with minification
 dev build --env production --minify
-
-# Build with source maps
 dev build --env staging --sourcemap
 ```
 
 ### Deploy
 
 ```bash
-# Deploy to production (auto-detects platform)
-dev deploy
-
-# Deploy to staging
-dev deploy --env staging
-
-# Dry run (no actual changes)
 dev deploy --dry-run
-
-# Force deploy (skip checks)
-dev deploy --force
+dev deploy --env staging --force
 ```
 
-## Supported Templates
+## Scripts & Testing
 
-| Template | Description |
-|----------|-------------|
-| `node`   | Node.js ESM project with npm scripts |
-| `react`  | React + Vite project |
-
-## Deploy Platforms (Auto-detected)
-
-| File / Config | Platform |
-|--------------|----------|
-| `vercel.json` | Vercel |
-| `netlify.toml` | Netlify |
-| `fly.toml` | Fly.io |
-| `Dockerfile` | Docker |
-| `"deploy"` in scripts | Custom npm script |
-
-## Requirements
-
-- Node.js >= 18.0.0
-- npm >= 8.0.0
+| Command | Description |
+|---|---|
+| `npm start` | Execute CLI entrypoint (`src/index.js`) |
+| `npm test` | Run Vitest unit & integration test suites |
+| `npm run test:coverage` | Run Vitest with V8 coverage thresholds (90%) |
+| `npm run lint` | Run ESLint across `src/**/*.js` |
 
 ## License
 
-MIT
+See [LICENSE](./LICENSE) for details.
